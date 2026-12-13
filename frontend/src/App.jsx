@@ -12,6 +12,9 @@ import {
   LoaderCircle
 } from "lucide-react";
 
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 function App() {
@@ -322,7 +325,13 @@ function App() {
                         </div>
 
                         <div className="message-content">
-                          {msg.content}
+                          {msg.role === "assistant" ? (
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                              {msg.content}
+                            </ReactMarkdown>
+                          ) : (
+                            msg.content
+                          )}
                         </div>
 
                         {msg.role === "assistant" && (
