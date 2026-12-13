@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     COHERE_API_KEY: str = ""
 
-    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
 
     COLLECTION_NAME: str = "documind_documents"
 

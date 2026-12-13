@@ -3,7 +3,7 @@ uvicorn[standard]
 python-multipart
 python-dotenv
 pydantic-settings
-sentence-transformers
+fastembed
 qdrant-client
 cohere
 groq
