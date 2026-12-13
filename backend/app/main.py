@@ -17,7 +17,11 @@ app.include_router(chat.router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
+    allow_origins=[
+        origin.strip()
+        for origin in settings.FRONTEND_URL.split(",")
+        if origin.strip()
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
