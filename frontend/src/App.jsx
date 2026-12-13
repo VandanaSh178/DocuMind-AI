@@ -22,6 +22,7 @@ function App() {
   const [error, setError] = useState("");
   const [messages, setMessages] = useState([]);
   const [asking, setAsking] = useState(false);
+  const [activeTab, setActiveTab] = useState("chat");
 
   // Fetch uploaded documents
   const fetchDocuments = async () => {
@@ -161,12 +162,18 @@ function App() {
         <div className="sidebar-section">
           <p className="section-label">WORKSPACE</p>
 
-          <div className="sidebar-item active">
+          <div
+            className={`sidebar-item ${activeTab === "chat" ? "active" : ""}`}
+            onClick={() => setActiveTab("chat")}
+          >
             <MessageSquare size={18} />
             <span>Document Chat</span>
           </div>
 
-          <div className="sidebar-item">
+          <div
+            className={`sidebar-item ${activeTab === "documents" ? "active" : ""}`}
+            onClick={() => setActiveTab("documents")}
+          >
             <Database size={18} />
             <span>My Documents</span>
           </div>
@@ -275,126 +282,128 @@ function App() {
             </div>
           </section>
 
-          <section className="chat-panel">
-            <div className="chat-header">
-              <div className="chat-heading-icon">
-                <Sparkles size={20} />
+          {activeTab === "chat" && (
+            <section className="chat-panel">
+              <div className="chat-header">
+                <div className="chat-heading-icon">
+                  <Sparkles size={20} />
+                </div>
+
+                <div>
+                  <h3>Ask DocuMind</h3>
+                  <p>Answers grounded in your documents</p>
+                </div>
               </div>
 
-              <div>
-                <h3>Ask DocuMind</h3>
-                <p>Answers grounded in your documents</p>
-              </div>
-            </div>
+              <div className="chat-body">
+                {messages.length === 0 ? (
+                  <div className="welcome-message">
+                    <div className="welcome-icon">
+                      <Sparkles size={28} />
+                    </div>
 
-            <div className="chat-body">
-              {messages.length === 0 ? (
-                <div className="welcome-message">
-                  <div className="welcome-icon">
-                    <Sparkles size={28} />
+                    <h2>Your documents, understood.</h2>
+
+                    <p>
+                      Upload a document and ask any question.
+                      I'll find relevant information and provide
+                      answers with source citations.
+                    </p>
                   </div>
-
-                  <h2>Your documents, understood.</h2>
-
-                  <p>
-                    Upload a document and ask any question.
-                    I'll find relevant information and provide
-                    answers with source citations.
-                  </p>
-                </div>
-              ) : (
-                <div className="messages-container">
-                  {messages.map((msg, index) => (
-                    <div
-                      key={index}
-                      className={`message ${msg.role}`}
-                    >
-                      <div className="message-label">
-                        {msg.role === "user" ? "You" : "DocuMind AI"}
-                      </div>
-
-                      <div className="message-content">
-                        {msg.content}
-                      </div>
-
-                      {msg.role === "assistant" && (
-                        <>
-                          {msg.sources?.length > 0 && (
-                            <div className="sources-section">
-                              <h4>Sources</h4>
-
-                              {msg.sources.map((source, i) => (
-                                <div className="source-card" key={i}>
-                                  <FileText size={16} />
-
-                                  <div>
-                                    <p>{source.source || source.filename}</p>
-                                    <small>Page {source.page}</small>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="usage-info">
-                            {msg.responseTime !== undefined && (
-                              <span>
-                                <Clock size={13} />
-                                {Number(msg.responseTime).toFixed(2)} sec
-                              </span>
-                            )}
-
-                            {msg.usage?.total_tokens !== undefined && (
-                              <span>
-                                {msg.usage.total_tokens} tokens
-                              </span>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-
-                  {asking && (
-                    <div className="typing-indicator">
-                      <LoaderCircle size={17} className="spin" />
-                      Searching documents and generating answer...
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="chat-input-area">
-              <input
-                type="text"
-                placeholder="Ask a question about your documents..."
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAsk();
-                }}
-                disabled={asking}
-              />
-
-              <button
-                className="send-button"
-                onClick={handleAsk}
-                disabled={!question.trim() || asking}
-              >
-                {asking ? (
-                  <LoaderCircle size={18} className="spin" />
                 ) : (
-                  <Send size={18} />
-                )}
-              </button>
-            </div>
+                  <div className="messages-container">
+                    {messages.map((msg, index) => (
+                      <div
+                        key={index}
+                        className={`message ${msg.role}`}
+                      >
+                        <div className="message-label">
+                          {msg.role === "user" ? "You" : "DocuMind AI"}
+                        </div>
 
-            <div className="chat-footer">
-              <Clock size={13} />
-              <span>AI-generated answers may need verification.</span>
-            </div>
-          </section>
+                        <div className="message-content">
+                          {msg.content}
+                        </div>
+
+                        {msg.role === "assistant" && (
+                          <>
+                            {msg.sources?.length > 0 && (
+                              <div className="sources-section">
+                                <h4>Sources</h4>
+
+                                {msg.sources.map((source, i) => (
+                                  <div className="source-card" key={i}>
+                                    <FileText size={16} />
+
+                                    <div>
+                                      <p>{source.source || source.filename}</p>
+                                      <small>Page {source.page}</small>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="usage-info">
+                              {msg.responseTime !== undefined && (
+                                <span>
+                                  <Clock size={13} />
+                                  {Number(msg.responseTime).toFixed(2)} sec
+                                </span>
+                              )}
+
+                              {msg.usage?.total_tokens !== undefined && (
+                                <span>
+                                  {msg.usage.total_tokens} tokens
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+
+                    {asking && (
+                      <div className="typing-indicator">
+                        <LoaderCircle size={17} className="spin" />
+                        Searching documents and generating answer...
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="chat-input-area">
+                <input
+                  type="text"
+                  placeholder="Ask a question about your documents..."
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleAsk();
+                  }}
+                  disabled={asking}
+                />
+
+                <button
+                  className="send-button"
+                  onClick={handleAsk}
+                  disabled={!question.trim() || asking}
+                >
+                  {asking ? (
+                    <LoaderCircle size={18} className="spin" />
+                  ) : (
+                    <Send size={18} />
+                  )}
+                </button>
+              </div>
+
+              <div className="chat-footer">
+                <Clock size={13} />
+                <span>AI-generated answers may need verification.</span>
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </div>

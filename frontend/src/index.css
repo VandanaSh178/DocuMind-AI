@@ -499,3 +499,15 @@ button, input {
   font-size: 12px;
   padding: 12px;
 }
+
+.dashboard:has(.chat-panel) {
+  grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.5fr);
+}
+
+.dashboard:not(:has(.chat-panel)) {
+  grid-template-columns: 1fr;
+}
+
+.dashboard:not(:has(.chat-panel)) .documents-panel {
+  max-width: 850px;
+}
