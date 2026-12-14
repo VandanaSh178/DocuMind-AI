@@ -138,6 +138,7 @@ function App() {
           sources: response.data.sources || [],
           usage: response.data.usage || {},
           responseTime: response.data.response_time_seconds,
+          estimatedCost: response.data.estimated_cost_usd,
           model: response.data.model,
           fallback: response.data.fallback_used || false
         }
@@ -370,6 +371,12 @@ function App() {
                               {msg.usage?.total_tokens !== undefined && (
                                 <span>
                                   {msg.usage.total_tokens} tokens
+                                </span>
+                              )}
+
+                              {msg.estimatedCost !== undefined && msg.estimatedCost !== null && (
+                                <span>
+                                  Est. cost: ${Number(msg.estimatedCost).toFixed(8)} USD
                                 </span>
                               )}
                             </div>
