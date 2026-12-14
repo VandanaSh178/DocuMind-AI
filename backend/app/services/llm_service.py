@@ -77,6 +77,23 @@ def generate_answer(query: str, context_chunks: list):
     )
 
     answer = response.choices[0].message.content
+    
+    no_answer_message = (
+        "I couldn't find this information in the uploaded documents."
+    )
+
+    if no_answer_message.lower() in answer.lower():
+        answer = no_answer_message
+        return {
+            "answer": answer,
+            "sources": [],
+            "model": MODEL_NAME,
+            "usage": {
+                "prompt_tokens": response.usage.prompt_tokens,
+                "completion_tokens": response.usage.completion_tokens,
+                "total_tokens": response.usage.total_tokens
+            }
+        }
 
     # Keep the first entry for each page (the highest ranked one)
       # and include a short text preview.
