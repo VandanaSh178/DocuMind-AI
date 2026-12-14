@@ -79,16 +79,23 @@ def generate_answer(query: str, context_chunks: list):
     answer = response.choices[0].message.content
 
     # Keep the first entry for each page (the highest ranked one)
+      # and include a short text preview.
     unique_sources = {}
 
     for chunk in context_chunks:
         key = (chunk["source"], chunk["page"])
 
         if key not in unique_sources:
+            snippet = " ".join(chunk["text"].split())
+
+            if len(snippet) > 300:
+                snippet = snippet[:300] + "..."
+
             unique_sources[key] = {
                 "source": chunk["source"],
                 "page": chunk["page"],
-                "rerank_score": chunk.get("rerank_score")
+                "rerank_score": chunk.get("rerank_score"),
+                "snippet": snippet
             }
 
     sources = list(unique_sources.values())

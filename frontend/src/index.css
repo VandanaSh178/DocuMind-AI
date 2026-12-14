@@ -565,3 +565,21 @@ button, input {
     height: auto;
   }
 }
+
+/* Retrieved source snippets */
+.source-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.source-snippet {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid var(--primary-color, #6366f1);
+  border-radius: 6px;
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

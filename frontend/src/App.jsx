@@ -344,9 +344,15 @@ function App() {
                                   <div className="source-card" key={i}>
                                     <FileText size={16} />
 
-                                    <div>
+                                    <div className="source-details">
                                       <p>{source.source || source.filename}</p>
                                       <small>Page {source.page}</small>
+
+                                      {source.snippet && (
+                                        <div className="source-snippet">
+                                          {source.snippet}
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
                                 ))}

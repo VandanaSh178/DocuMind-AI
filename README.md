@@ -299,20 +299,86 @@ Interactive API documentation is available at `/docs`.
 
 ## 🧠 RAG Configuration
 
+DocuMind AI uses a Retrieval-Augmented Generation (RAG) pipeline to retrieve relevant document information and generate grounded answers.
+
+### Document Chunking
+
+- **Chunk Size:** 1,000 characters
+- **Chunk Overlap:** 200 characters
+- **Page Metadata:** Preserved with each chunk.
+- **Source Metadata:** Original PDF filename is stored with each chunk.
+
+Overlapping chunks help preserve context across document boundaries.
+
+### Embedding and Vector Storage
+
 | Component | Configuration |
 |---|---|
 | Embedding Model | BAAI/bge-small-en-v1.5 |
+| Embedding Provider | FastEmbed |
 | Embedding Dimensions | 384 |
 | Vector Database | Qdrant Cloud |
+| Collection Name | documind_documents |
 | Similarity Metric | Cosine Similarity |
-| Initial Retrieval | Top 10 chunks |
-| Reranking Model | Cohere Rerank v3.5 |
-| Final Context | Top 5 chunks |
-| LLM | openai/gpt-oss-120b via Groq |
 
-The application uses a context-grounded prompting strategy to reduce unsupported responses and provide source references for generated answers.
+### Retrieval and Reranking
 
----
+1. Convert the user's question into a vector embedding.
+2. Retrieve the top 10 semantically similar chunks from Qdrant.
+3. Use Cohere Rerank v3.5 to evaluate their relevance.
+4. Select the top 5 reranked chunks.
+5. Filter out chunks with a reranking score below 0.15.
+6. Pass the relevant context to the Groq LLM.
+
+### Answer Generation
+
+The Groq-hosted `openai/gpt-oss-120b` model generates answers using the retrieved document context.
+
+- Answers are restricted to the provided document context.
+- Inline source citations identify the supporting document and page.
+- Source cards display the PDF filename, page number, and retrieved text snippet.
+- Unsupported questions receive a graceful no-answer response.
+
+This pipeline helps improve answer relevance, traceability, and grounding in uploaded documents.
+
+### Qdrant Collection and Upsert Strategy
+
+DocuMind AI stores document embeddings in a Qdrant Cloud collection.
+
+**Collection Configuration**
+
+| Property | Value |
+|---|---|
+| Collection Name | `documind_documents` |
+| Vector Size | 384 |
+| Distance Metric | Cosine |
+| Payload Index | `source` |
+| Payload Index Type | Keyword |
+
+**Stored Point Structure**
+
+Each document chunk is stored as a Qdrant point containing:
+
+- UUID-based point ID.
+- 384-dimensional embedding vector.
+- Chunk ID.
+- Original chunk text.
+- Source PDF filename.
+- Page number.
+- Character count.
+
+**Upsert Strategy**
+
+1. Extract and split the uploaded PDF into chunks.
+2. Generate an embedding for each chunk.
+3. Create a Qdrant point for each chunk with a UUID.
+4. Store the embedding and metadata using Qdrant's `upsert()` operation.
+5. Retrieve document information using Qdrant scroll operations.
+6. Delete all points belonging to a document using a filter on its source filename.
+
+The `source` keyword payload index supports efficient document-specific filtering during deletion.
+
+The application checks whether the collection exists before creating it, allowing existing collections to be reused.
 
 ## ☁️ Deployment
 
@@ -352,30 +418,36 @@ VITE_API_URL=https://documind-ai-v4nt.onrender.com
 
 ## 🧪 Evaluation and Testing
 
-The application can be evaluated using questions from uploaded PDF documents.
+DocuMind AI was tested using a sample PDF containing project descriptions, programming languages, and candidate information.
 
-Suggested evaluation scenarios:
+### Evaluation Dataset
 
-| Test Case | Expected Behavior |
-|---|---|
-| Ask a question with a direct answer | Generate a grounded answer |
-| Ask a question requiring information from different sections | Retrieve relevant context |
-| Ask a question about a specific page | Return the relevant source page |
-| Ask an unrelated question | Return a graceful no-answer response |
-| Upload an invalid file | Reject unsupported file formats |
-| Upload an already indexed document | Handle duplicate uploads appropriately |
+Five questions were manually tested to evaluate retrieval relevance, answer correctness, source attribution, and no-answer handling.
 
-Important evaluation criteria:
+| # | Question | Expected Behavior | Result |
+|---|---|---|---|
+| 1 | What projects are mentioned in the resume? | Identify all listed projects | Pass |
+| 2 | Which programming languages are listed? | Return the listed languages | Pass |
+| 3 | What internship experience is mentioned? | Identify whether internship experience is present | Pass |
+| 4 | Which technologies were used in ANPR? | Identify the technologies used in the project | Pass |
+| 5 | Is the candidate's office lunch menu mentioned? | Return a graceful no-answer response | Pass |
 
-- Retrieval relevance
-- Reranking quality
-- Answer correctness
-- Citation accuracy
-- No-answer handling
-- Response time
-- Token consumption
+### Evaluation Summary
 
----
+| Metric | Result |
+|---|---:|
+| Total Questions | 5 |
+| Correct Answers | 5 |
+| Failed Answers | 0 |
+| Preliminary Success Rate | 100% |
+
+**Evaluation Method:** Manual comparison of generated answers against the sample PDF.
+
+All five test questions produced expected results, including the unsupported-information test.
+
+**Note:** This is a preliminary evaluation using a small manually curated dataset. The success rate should not be interpreted as a comprehensive measure of retrieval precision, recall, or overall system accuracy.
+
+Detailed test cases and results are available in [`docs/evaluation.md`](docs/evaluation.md).
 
 ## 🔒 Security Considerations
 
@@ -398,6 +470,17 @@ Important evaluation criteria:
 - Authentication and user-specific document management.
 
 ---
+
+## ⚠️ Current Limitations
+
+- **PDF-only Support:** Currently supports PDF uploads; DOCX and TXT formats are not implemented.
+- **No Conversational Memory:** Each question is processed independently without maintaining previous chat context.
+- **Semantic Retrieval:** Uses vector similarity search without hybrid keyword-based retrieval.
+- **Single Evaluation Dataset:** Current evaluation uses five manually curated questions and is not a comprehensive benchmark.
+- **No User Authentication:** Document management is not separated by individual user accounts.
+- **No Text Paste Input:** Documents must currently be uploaded as PDF files.
+
+These limitations represent areas for future development.
 
 ## 👩‍💻 Author
 
