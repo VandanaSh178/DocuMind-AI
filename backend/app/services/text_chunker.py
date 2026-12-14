@@ -37,10 +37,11 @@ def create_document_chunks(document: dict):
 
         chunks = chunk_text(page_text)
 
-        for chunk in chunks:
+        for chunk_index, chunk in enumerate(chunks):
 
             all_chunks.append({
                 "chunk_id": chunk_id,
+                "chunk_index": chunk_index,
                 "source": document["filename"],
                 "page": page_number,
                 "text": chunk,
@@ -48,5 +49,10 @@ def create_document_chunks(document: dict):
             })
 
             chunk_id += 1
+
+    total_chunks = len(all_chunks)
+
+    for chunk in all_chunks:
+        chunk["total_chunks"] = total_chunks
 
     return all_chunks

@@ -60,6 +60,8 @@ def store_chunks(chunks, embeddings):
 
                 payload={
                     "chunk_id": chunk["chunk_id"],
+                    "chunk_index": chunk["chunk_index"],
+                    "total_chunks": chunk["total_chunks"],
                     "text": chunk["text"],
                     "source": chunk["source"],
                     "page": chunk["page"],
